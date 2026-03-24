@@ -1,0 +1,43 @@
+FROM python:3.12-slim AS builder
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends gcc && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY requirements.task.manager.txt .
+RUN pip install --no-cache-dir -r requirements.task.manager.txt
+
+COPY task_manager/ ./task_manager
+COPY proto/ ./proto
+COPY utils/ ./utils
+
+RUN touch ./proto/__init__.py && \
+    touch ./proto/task_manager/__init__.py && \
+    find ./proto -name "*_pb2_grpc.py" -exec \
+        sed -i 's|^import \(.*_pb2\) as \(.*\)$|from . import \1 as \2|' {} +
+
+FROM python:3.12-slim
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends libpq5 && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
+
+COPY --from=builder /app/task_manager ./task_manager
+COPY --from=builder /app/proto ./proto
+COPY --from=builder /app/utils ./utils
+
+COPY logging.yaml /app/logging.yaml
+RUN mkdir -p /logs && chmod 777 /logs
+ENV LOGGING_CONFIG="/app/logging.yaml"
+
+ENV PYTHONPATH="/app:${PYTHONPATH}"
+
+EXPOSE 50051
+
+CMD ["sh", "-c", "\
+    python -m task_manager.main --log-config $LOGGING_CONFIG & \
+    python -m task_manager.run_logger --log-config $LOGGING_CONFIG \
+"]

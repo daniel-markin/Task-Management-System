@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+grpcio
+grpcio-tools
+asyncpg
+python-jose[cryptography]
+passlib[argon2]
+pydantic>=2
+aiokafka
+PyYAML

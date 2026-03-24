@@ -1,0 +1,14 @@
+version: 1
+formatters:
+  simple:
+    format: "%(asctime)s - %(levelname)s - %(name)s - %(message)s"
+handlers:
+  file:
+    class: logging.FileHandler
+    filename: /logs/container.log
+    mode: a
+    formatter: simple
+    encoding: utf8
+root:
+  level: INFO
+  handlers: [file]

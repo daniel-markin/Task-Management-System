@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Pipeline tasks</title>
+    <link rel="stylesheet" href="/static/css/table.css">
+    <link rel="stylesheet" href="/static/css/button.css">
+    <link rel="stylesheet" href="/static/css/empty.css">
+    <script src="/static/js/delete.js" defer></script>
+</head>
+<body>
+    <h1>"Fan‑out / Fan‑in Pipeline" задачи</h1>
+
+    {% if pipeline_rows %}
+    <table id="some-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Сложность</th>
+                <th>Объём работ</th>
+                <th>Количество worker‑ов</th>
+                <th>Статус</th>
+                <th>Время создания</th>
+                <th>Время завершения</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in pipeline_rows %}
+            <tr>
+                <td>{{ row.id }}</td>
+                <td>{{ row.difficulty }}</td>
+                <td>{{ row.work_volume }}</td>
+                <td>{{ row.num_workers }}</td>
+                <td>{{ row.status }}</td>
+                <td>{{ row.created_at }}</td>
+                <td>{{ row.completed_at if row.completed_at else '-' }}</td>
+                <td>
+                    <button class="initial-button"
+                            onclick="goToDelete(this, 'pipeline', '{{ row.id }}')">
+                        удалить
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    <div id="empty" style="display:none;">
+        Fan‑out / Fan‑in Pipeline задачи не найдены.
+    </div>
+</body>
+</html>

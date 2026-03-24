@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Обновление задач</title>
+
+    <link rel="stylesheet" href="/static/css/task_manager_do.css">
+    <link rel="stylesheet" href="/static/css/button.css">
+    <script src="/static/js/task_manager_action.js" defer></script>
+</head>
+<body>
+
+<div class="container">
+    <h1>Обновление задач</h1>
+
+    <div class="field">
+        <label for="mainSelect">Выбрать:</label>
+        <select id="mainSelect">
+            <option value="">-- Выберите вариант --</option>
+            <option value="pipeline">Fan‑out / Fan‑in Pipeline</option>
+            <option value="design-patterns">Design Patterns</option>
+            <option value="solid-design-principles">SOLID Design Principles</option>
+        </select>
+    </div>
+
+   <button id="action-button" class="initial-button" data-action="update" style="display:none;">Обновить</button>
+</div>

@@ -1,0 +1,6 @@
+aio-pika
+celery
+kombu
+redis
+aiokafka
+PyYAML

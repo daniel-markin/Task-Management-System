@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Создание задачи</title>
+
+    <link rel="stylesheet" href="/static/css/task_manager_do.css">
+    <link rel="stylesheet" href="/static/css/button.css">
+    <link rel="stylesheet" href="/static/css/task_manager_create.css">
+    <link rel="stylesheet" href="/static/css/notification.css">
+    <script src="/static/js/task_manager_create.js" defer></script>
+</head>
+<body>
+
+<div class="container">
+    <h1>Создание задачи</h1>
+
+    <div class="field">
+        <label for="mainSelect">Выбрать:</label>
+        <select id="mainSelect">
+            <option value="">-- Выберите вариант --</option>
+            <option value="pipeline">Fan‑out / Fan‑in Pipeline</option>
+            <option value="design-patterns">Design Patterns</option>
+            <option value="solid-design-principles">SOLID Design Principles</option>
+        </select>
+    </div>
+
+    <div id="pipelineOptions" class="hidden">
+        <div class="field">
+            <label for="complexity">Сложность:</label>
+            <select id="complexity"></select>
+        </div>
+
+        <div class="field">
+            <label for="workVolume">Объём работ:</label>
+            <select id="workVolume"></select>
+        </div>
+
+        <div class="field">
+            <label for="workers">Количество worker‑ов:</label>
+            <select id="workers"></select>
+        </div>
+
+        <button id="createBtn" class="initial-button">Создать</button>
+    </div>
+
+    <div id="DesignPatternsOptions" class="hidden">
+        <div class="field">
+            <label for="dpComplexity">Сложность:</label>
+            <select id="dpComplexity"></select>
+        </div>
+        <button id="dpCreateBtn" class="initial-button">Создать</button>
+    </div>
+
+    <div id="SOLIDDesignPrinciplesOptions" class="hidden">
+        <div class="field">
+            <label for="sdpComplexity">Сложность:</label>
+            <select id="sdpComplexity"></select>
+        </div>
+
+        <div class="field">
+            <label for="sdpWorkVolume">Объём работ:</label>
+            <select id="sdpWorkVolume"></select>
+        </div>
+        <button id="sdpCreateBtn" class="initial-button">Создать</button>
+    </div>
+</div>
+
+
+<div id="notificationTemplate" class="notification hidden">
+    <button class="close-button" aria-label="Закрыть">&times;</button>
+
+    <strong>Тип:</strong> <span class="field task_type"></span><br>
+    <strong>ID:</strong> <span class="field task_id"></span><br>
+    <strong>Статус:</strong> <span class="field task_status"></span><br>
+    <strong>Время события:</strong> <span class="field timestamp"></span>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Система управления задачами</title>
+    <link rel="stylesheet" href="/static/css/auth.css">
+    <link rel="stylesheet" href="/static/css/sign_in.css">
+    <script src="/static/js/sign_in.js" defer></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Система управления задачами</h1>
+
+        <button type="button" id="go-signup" class="btn signup">Регистрация</button>
+
+        <p class="divider">ИЛИ</p>
+
+        <form class="auth-form">
+            <label for="login">Логин</label>
+            <input type="text" id="login" name="login" placeholder="Введите email" required>
+
+            <label for="password">Пароль</label>
+            <input type="password" id="password" name="password" placeholder="Введите пароль" required>
+
+            <button type="submit" class="btn signin">Вход</button>
+        </form>
+    </div>
+</body>
+</html>

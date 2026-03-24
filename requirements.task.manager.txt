@@ -1,0 +1,11 @@
+grpcio
+grpcio-tools
+asyncio
+asyncpg
+motor
+celery
+argon2-cffi
+aio-pika
+SQLAlchemy
+aiokafka
+PyYAML

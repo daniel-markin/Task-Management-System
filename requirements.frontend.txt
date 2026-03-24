@@ -1,0 +1,12 @@
+fastapi[standard-no-fastapi-cloud-cli]
+uvicorn[standard]
+python-jose[cryptography]
+passlib[argon2]
+asyncpg
+pydantic
+grpcio
+grpcio-tools
+
+
+redis[asyncio]
+argon2-cffi

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Design Patterns {{ task_id }}</title>
+    <link rel="stylesheet" href="/static/css/update_id.css">
+    <script src="/static/js/update_id.js" defer></script>
+</head>
+<body>
+
+<h2>Данные "Design Patterns" задачи с id: {{ task_id }}</h2>
+
+<table id="task-table">
+    <thead>
+        <tr>
+            <th>Поле</th>
+            <th>Значение</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr data-key="difficulty">
+            <td>Сложность</td>
+            <td class="value-cell">{{ task_row.difficulty }}</td>
+            <td><button class="btn edit-btn">Обновить</button></td>
+        </tr>
+        <tr data-key="status">
+            <td>Статус</td>
+            <td class="value-cell">{{ task_row.status }}</td>
+            <td><button class="btn edit-btn">Обновить</button></td>
+        </tr>
+        <tr data-key="created_at">
+            <td>Время создания</td>
+            <td class="value-cell">{{ task_row.created_at }}</td>
+            <td><button class="btn edit-btn">Обновить</button></td>
+        </tr>
+        <tr data-key="completed_at">
+            <td>Время завершения</td>
+            <td class="value-cell">{{ task_row.completed_at }}</td>
+            <td><button class="btn edit-btn">Обновить</button></td>
+        </tr>
+    </tbody>
+</table>
+
+<script>
+    const taskID = "{{ task_id }}";
+    const urlPart = "design-patterns";
+</script>
+
+</body>
+</html>

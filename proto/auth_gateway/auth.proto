@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package auth;
+
+message SignUpRequest {
+  string name     = 1;
+  string login    = 2;
+  string password = 3;
+}
+
+message SignInRequest {
+  string login    = 1;
+  string password = 2;
+}
+
+message TokenResponse {
+  string access_token = 1;
+  string token_type   = 2;
+}
+
+message CheckRequest {
+  string token = 1;
+}
+
+message CheckResponse {
+  bool valid = 1;
+}
+
+message GetUserIDRequest {
+  string token = 1;
+}
+
+message GetUserIDResponse {
+  string id = 1;
+}
+
+message GetUserLoginRequest {
+  string token = 1;
+}
+
+message GetUserLoginResponse {
+  string login = 1;               
+}
+
+message GetUserLoginHashRequest {
+  string login = 1;               
+}
+
+message GetUserLoginHashResponse {
+  string login_hash = 1;               
+}
+
+
+service AuthService {
+  rpc SignUp (SignUpRequest) returns (TokenResponse);
+  rpc SignIn (SignInRequest) returns (TokenResponse);
+  rpc Check  (CheckRequest) returns (CheckResponse);   // new method
+  rpc GetUserID (GetUserIDRequest) returns (GetUserIDResponse); // new method
+  rpc GetUserLogin (GetUserLoginRequest) returns (GetUserLoginResponse);
+  rpc GetUserLoginHash (GetUserLoginHashRequest) returns (GetUserLoginHashResponse);
+}

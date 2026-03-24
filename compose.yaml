@@ -1,0 +1,239 @@
+services:
+  auth-db:
+    image: postgres:18.3-alpine3.23
+    container_name: auth-db
+    environment:
+      POSTGRES_USER: some_user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: auth_db
+    volumes:
+      - auth_db_data:/var/lib/postgresql/data
+      - ./init_auth.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "some_user", "-d", "auth_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  task-manager-db:
+    image: postgres:18.3-alpine3.23
+    container_name: task_manager_db
+    environment:
+      POSTGRES_USER: some_user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: task_manager_db
+    volumes:
+      - task_manager_db_data:/var/lib/postgresql/data
+      - ./init_task_manager.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "some_user", "-d", "task_manager_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+
+  task-manager-mongo:
+    image: mongo:8.2.6-noble
+    container_name: task_manager_mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: some_user
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: pipeline_logs
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: [
+        "CMD",
+        "mongosh",
+        "-u", "some_user",
+        "-p", "password",
+        "--authenticationDatabase", "admin",
+        "--eval", "db.adminCommand('ping')"
+      ]
+      interval: 25s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - mongo_data:/data/db
+
+  rabbitmq:
+    image: rabbitmq:4.2.5-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: some_user
+      RABBITMQ_DEFAULT_PASS: password
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  auth-gateway:
+    container_name: auth-gateway
+    build:
+      context: .
+      dockerfile: Dockerfile.auth
+    environment:
+      DATABASE_URL: postgresql://some_user:password@auth-db:5432/auth_db
+      SECRET_KEY: ${SECRET_KEY:-bXlfc2VjcmV0X2tleV9mb3JtYXRfMjAyNi0wOS0wOVQxNzoyNToxMA==}
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+      KAFKA_BROKER: kafka:9092
+      CONTAINER_NAME: auth-gateway
+    volumes:
+      - ./logs/auth_gateway.log:/logs/container.log
+    depends_on:
+      auth-db:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    ports:
+      - "50051:50051"
+    restart: unless-stopped
+
+  task-manager:
+    container_name: task-manager
+    build:
+      context: .
+      dockerfile: Dockerfile.task_manager
+    environment:
+      DATABASE_DSN: postgresql://some_user:password@task-manager-db:5432/task_manager_db
+      DATABASE_URL: postgresql+asyncpg://some_user:password@task-manager-db:5432/task_manager_db
+      MONGO_URI: mongodb://some_user:password@task-manager-mongo:27017/pipeline_logs
+      RABBITMQ_URL: amqp://some_user:password@rabbitmq:5672/
+      KAFKA_BROKER: kafka:9092
+      CONTAINER_NAME: task-manager
+    volumes:
+      - ./logs/task_manager.log:/logs/container.log
+    depends_on:
+      task-manager-db:
+        condition: service_healthy
+      task-manager-mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    ports:
+      - "50052:50051"
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.6.1-alpine
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 2s 
+      retries: 3 
+      start_period: 10s
+    
+  notification:
+    container_name: notification
+    build:
+      context: .
+      dockerfile: Dockerfile.notification
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      RABBITMQ_URL: amqp://some_user:password@rabbitmq:5672/
+      CELERY_LOGLEVEL: INFO
+      KAFKA_BROKER: kafka:9092
+      CONTAINER_NAME: notification 
+    volumes:
+      - ./logs/notification.log:/logs/container.log
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: api
+    depends_on:
+      auth-db:
+        condition: service_healthy
+      auth-gateway:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql://some_user:password@auth-db:5432/auth_db
+      AUTH_GATEWAY_URL: auth-gateway:50051
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+
+  kafka:
+    image: apache/kafka:4.1.2
+    container_name: kafka
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,CONTROLLER://kafka:9093
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_QUORUM_BOOTSTRAP_SERVERS: kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_CFG_SECURITY_INTER_BROKER_PROTOCOL: PLAINTEXT
+      KAFKA_CFG_ALLOW_PLAINTEXT_LISTENER: "true"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    healthcheck:
+      test: ["CMD", "sh", "-c", "nc -z localhost 9092 && nc -z localhost 9093"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24
+    container_name: clickhouse
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    cap_add:
+      - SYS_NICE
+    volumes:
+      - ./init_log_analytics.sql:/docker-entrypoint-initdb.d/init_log_analytics.sql:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8123/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  log-analytics:
+    build:
+      context: .
+      dockerfile: Dockerfile.log_analytics
+    container_name: log-analytics
+    environment:
+      KAFKA_BROKER: kafka:9092
+      CLICKHOUSE_HOST: clickhouse
+    depends_on:
+      kafka:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+
+volumes:
+  auth_db_data:
+  task_manager_db_data:
+  mongo_data:

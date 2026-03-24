@@ -1,0 +1,31 @@
+FROM python:3.12-slim AS builder
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+
+COPY requirements.log_analytics.txt .
+RUN pip install --no-cache-dir -r requirements.log_analytics.txt
+
+
+COPY log_analytics/ ./log_analytics
+
+FROM python:3.12-slim
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+
+COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
+
+
+COPY --from=builder /app/log_analytics ./log_analytics
+
+ENV PYTHONPATH="/app:${PYTHONPATH}"
+
+CMD ["python", "-m", "log_analytics.consumer"]

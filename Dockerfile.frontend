@@ -1,0 +1,35 @@
+FROM python:3.12-slim AS builder
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential gcc libpq-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY requirements.frontend.txt .
+RUN pip install --no-cache-dir -r requirements.frontend.txt
+
+COPY auth_gateway/ ./auth_gateway
+COPY proto/ ./proto
+
+
+RUN find ./proto -name "*_pb2_grpc.py" -exec \
+    sed -i 's/^import \(.*_pb2\) as \(.*\)$/from . import \1 as \2/' {} +
+
+
+FROM python:3.12-slim
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends libpq5 && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
+
+COPY --from=builder /app/auth_gateway ./auth_gateway
+COPY --from=builder /app/proto ./proto
+COPY frontend/ ./frontend
+
+ENV PYTHONPATH=/app:/app/proto
+
+EXPOSE 8000
+CMD ["uvicorn", "frontend.main:app", "--host", "0.0.0.0", "--port", "8000"]

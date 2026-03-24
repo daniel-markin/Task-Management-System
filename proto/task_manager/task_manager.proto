@@ -1,0 +1,141 @@
+syntax = "proto3";
+
+package task_manager;
+
+message CreatePipelineRequest {
+  string token = 1;
+  int32 difficulty = 2;
+  int32 work_volume = 3;
+  int32 workers = 4;
+}
+
+message CreateResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ReadRequest {
+  string token = 1; 
+}
+
+message ReadPipelineResponse {
+  message Row {
+    string id = 1;
+    int32 difficulty = 2;
+    int32 work_volume = 3;
+    int32 num_workers = 4;
+    string status = 5;
+    string created_at = 6;
+    string completed_at = 7;
+  }
+
+  repeated Row rows = 1;
+}
+
+message GetRowRequest {
+  string task_id = 1;
+  string token = 2; 
+}
+
+message GetPipelineRowResponse {
+  int32 difficulty = 1;
+  int32 work_volume = 2;
+  int32 num_workers = 3;
+  string status = 4;
+  string created_at = 5;
+  string completed_at = 6; 
+}
+
+message UpdateFieldRequest {
+  string token = 1;
+  string task_id = 2;
+  string field = 3;
+  string value = 4;
+}
+
+message UpdateFieldResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message DeleteRowRequest {
+  string token = 1;
+  string task_id = 2;
+}
+
+message DeleteRowResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message CreateDesignPatternsRequest {
+  string token = 1;
+  int32 difficulty = 2;
+}
+
+message ReadDesignPatternsResponse {
+  message Row {
+    string id = 1;
+    int32 difficulty = 2;
+    string status = 3;
+    string created_at = 4;
+    string completed_at = 5;
+  }
+
+  repeated Row rows = 1;
+}
+
+message GetDesignPatternsRowResponse {
+  int32 difficulty = 1;
+  string status = 2;
+  string created_at = 3;
+  string completed_at = 4; 
+}
+
+message CreateSOLIDDesignPrinciplesRequest {
+  string token = 1;
+  int32 difficulty = 2;
+  int32 work_volume = 3;
+}
+
+message ReadSOLIDDesignPrinciplesResponse {
+  message Row {
+    string id = 1;
+    int32 difficulty = 2;
+    int32 work_volume = 3;
+    string status = 4;
+    string created_at = 5;
+    string completed_at = 6;
+  }
+
+  repeated Row rows = 1;
+}
+
+message GetSOLIDDesignPrinciplesRowResponse {
+  int32 difficulty = 1;
+  int32 work_volume = 2;
+  string status = 3;
+  string created_at = 4;
+  string completed_at = 5; 
+}
+
+
+service TaskManager {
+  rpc CreatePipeline (CreatePipelineRequest) returns (CreateResponse);
+  rpc ReadPipeline (ReadRequest) returns (ReadPipelineResponse);
+  rpc GetPipelineRow (GetRowRequest) returns (GetPipelineRowResponse);
+  rpc UpdatePipelineField (UpdateFieldRequest) returns (UpdateFieldResponse);
+  rpc DeletePipelineRow (DeleteRowRequest) returns (DeleteRowResponse);
+
+  rpc CreateDesignPatterns (CreateDesignPatternsRequest) returns (CreateResponse);
+  rpc ReadDesignPatterns (ReadRequest) returns (ReadDesignPatternsResponse);
+  rpc GetDesignPatternsRow (GetRowRequest) returns (GetDesignPatternsRowResponse);
+  rpc UpdateDesignPatternsField (UpdateFieldRequest) returns (UpdateFieldResponse);
+  rpc DeleteDesignPatternsRow (DeleteRowRequest) returns (DeleteRowResponse);
+
+  rpc CreateSOLIDDesignPrinciples (CreateSOLIDDesignPrinciplesRequest) returns (CreateResponse);
+  rpc ReadSOLIDDesignPrinciples (ReadRequest) returns (ReadSOLIDDesignPrinciplesResponse);
+  rpc GetSOLIDDesignPrinciplesRow (GetRowRequest) returns (GetSOLIDDesignPrinciplesRowResponse);
+  rpc UpdateSOLIDDesignPrinciplesField (UpdateFieldRequest) returns (UpdateFieldResponse);
+  rpc DeleteSOLIDDesignPrinciplesRow (DeleteRowRequest) returns (DeleteRowResponse);
+}
